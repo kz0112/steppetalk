@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SteppeTalk — Екі тіл — шексіз көкжиек</title>
+<style>
+  :root{
+    --bg:#fff7fb;
+    --primary:#7c3aed; /* purple */
+    --primary-2:#a78bfa;
+    --accent:#22c55e; /* green */
+    --accent-2:#10b981;
+    --sky:#38bdf8;
+    --sun:#fde047;
+    --rose:#fb7185;
+    --ink:#1f2937; /* gray-800 */
+    --card:#ffffffcc;
+  }
+  html,body{height:100%;}
+  body{
+    margin:0; font-family: "Nunito", system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Color Emoji", "Apple Color Emoji";
+    background: radial-gradient(1200px 600px at 20% -10%, #fff 10%, #fdf2f8 45%, #ecfeff 95%), var(--bg);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  /* Confetti background */
+  .confetti{position:fixed; inset:0; pointer-events:none; z-index:1;}
+  .confetti span{position:absolute; width:10px; height:10px; border-radius:2px; opacity:.65; animation:fall linear infinite;}
+  @keyframes fall{ to { transform: translateY(110vh) rotate(720deg);} }
+
+  header{
+    position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.2) blur(8px);
+    background:linear-gradient(90deg, #ffffffdd, #fff7fbe0);
+    border-bottom:1px dashed #00000015;
+  }
+  .nav{
+    max-width:1100px; margin:0 auto; padding:.6rem 1rem; display:flex; align-items:center; gap:1rem;
+  }
+  .logo{display:flex; align-items:center; gap:.6rem; font-weight:800; letter-spacing:.3px;}
+  .egg{width:36px; height:36px; border-radius:50%; background: radial-gradient(circle at 30% 30%, #fff, #fef3c7 60%, #fde68a 100%); position:relative; box-shadow:0 4px 0 #f59e0b;}
+  .egg::after{content:""; position:absolute; inset:8px; border-radius:50%; background:radial-gradient(circle at 40% 40%, #fff, #fde68a 70%);} 
+  .titlexl{font-size:1.1rem}
+  .tag{font-size:.75rem; padding:.2rem .5rem; border-radius:999px; background:#ecfeff; color:#0ea5e9; border:1px dashed #0ea5e950}
+  .spacer{flex:1}
+  .nav a{appearance:none; text-decoration:none; color:inherit; font-weight:700; padding:.55rem .9rem; border-radius:999px; border:2px solid #0000; position:relative}
+  .nav a:hover{background:#ffffff; border-color:#00000010}
+  .btn{background:linear-gradient(180deg, var(--accent), var(--accent-2)); color:white; box-shadow:0 6px 0 #059669;}
+  .btn:active{transform:translateY(2px); box-shadow:0 4px 0 #059669}
+
+  main{max-width:1100px; margin:0 auto; padding:1rem; position:relative; z-index:2}
+  .hero{display:grid; grid-template-columns:1.1fr .9fr; gap:1.2rem; align-items:center; margin:1rem 0 1.6rem}
+  .hero-card{background:var(--card); padding:1.2rem; border-radius:24px; box-shadow:0 20px 60px #0000000d, 0 4px 0 #00000008; border:2px dashed #00000010}
+  .hero h1{font-size:clamp(1.6rem, 2.4vw + 1rem, 2.6rem); margin:.2rem 0 .5rem}
+  .slogan{font-weight:800; color:var(--primary);}
+  .bubble{
+    background: radial-gradient(120% 120% at 30% 10%, #fff, #e9d5ff 60%, #fecaca 120%);
+    border-radius:28px; padding:1rem; position:relative; overflow:hidden; min-height:220px;
+  }
+  .bubble .sun{position:absolute; right:-30px; top:-30px; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle at 40% 35%, #fff, #fde047 70%, #facc15 100%);}
+  .bubble .cloud{position:absolute; left:10px; bottom:10px; width:140px; height:70px; background:#fff; border-radius:40px; filter:drop-shadow(0 8px 0 #0000000a)}
+  .bubble .cloud::before, .bubble .cloud::after{content:""; position:absolute; background:#fff; border-radius:50%}
+  .bubble .cloud::before{width:60px; height:60px; left:20px; top:-30px}
+  .bubble .cloud::after{width:80px; height:80px; left:70px; top:-20px}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem}
+  .card{background:#fff; border-radius:22px; padding:1rem; border:2px solid #00000008; box-shadow:0 10px 40px #0000000a}
+  .card h3{margin:.2rem 0 .6rem; font-size:1.1rem}
+  .small{font-size:.9rem; opacity:.85}
+
+  .pill{display:inline-flex; align-items:center; gap:.4rem; padding:.35rem .65rem; border-radius:999px; border:1px dashed #00000020; background:#f8fafc; font-weight:700; font-size:.8rem}
+  .speaker{cursor:pointer; font-size:1.1rem}
+  .progress{height:8px; background:#f3f4f6; border-radius:999px; overflow:hidden}
+  .progress > span{display:block; height:100%; background:linear-gradient(90deg, var(--primary), var(--sky)); width:0%}
+
+  /* Tabs */
+  .tabs{display:flex; gap:.6rem; flex-wrap:wrap; margin:1rem 0}
+  .tab{cursor:pointer; padding:.6rem .9rem; border-radius:14px; border:2px dashed #0000; font-weight:800}
+  .tab.active{background:#fff; border-color:#00000010}
+
+  /* Lesson list */
+  .lesson{display:flex; gap:.8rem; align-items:center; padding:.7rem; border-radius:16px; border:2px dashed #00000014; background:linear-gradient(180deg,#fff,#f8fafc)}
+  .lesson.locked{opacity:.6; filter:grayscale(.2)}
+  .lesson .icon{width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-size:1.2rem}
+  .lesson .icon.i1{background:#e9d5ff}
+  .lesson .icon.i2{background:#bbf7d0}
+  .lesson .icon.i3{background:#bae6fd}
+  .lesson .icon.i4{background:#fde68a}
+  .lesson .icon.i5{background:#fecaca}
+  .explainBox {
+  background:#f0f9ff;
+  border:2px dashed #4da6ff;
+  border-radius:12px;
+  padding:12px;
+  margin:12px 0;
+  font-size:14px;
+  line-height:1.4;
+}
+
+
+  /* Games */
+  canvas.draw{width:100%; height:260px; border-radius:16px; background:#fff; box-shadow:inset 0 0 0 2px #00000010}
+  .tools{display:flex; gap:.4rem; flex-wrap:wrap; margin:.6rem 0}
+  .drag-area{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px}
+  .draggable, .dropzone{padding:.7rem; border-radius:14px; border:2px dashed #00000022; background:#fff; text-align:center; font-weight:800}
+  .draggable{cursor:grab}
+  .dropzone{min-height:56px}
+  .tile-area{display:flex; gap:.5rem; flex-wrap:wrap}
+  .tile{padding:.6rem .8rem; border-radius:12px; background:#e0e7ff; border:2px solid #c7d2fe; cursor:grab; font-weight:900; letter-spacing:1px}
+  .slot{width:40px; height:40px; display:grid; place-items:center; border-radius:10px; border:2px dashed #00000020; background:#fff}
+  .option{padding:.6rem .8rem; border-radius:12px; background:#fff; border:2px dashed #00000022; cursor:pointer}
+  .option.correct{background:#dcfce7; border-color:#86efac}
+  .option.wrong{background:#fee2e2; border-color:#fecaca}
+
+  /* Profile */
+  .profile-card{display:grid; grid-template-columns:120px 1fr; gap:1rem; align-items:center}
+  .avatar-grid{display:grid; grid-template-columns:repeat(6, 56px); gap:10px}
+  .avatar{width:56px; height:56px; display:grid; place-items:center; border-radius:50%; border:3px solid #0000; cursor:pointer; font-size:28px; background:#fff}
+  .avatar.selected{border-color:var(--primary)}
+  .stat{display:flex; align-items:center; gap:.5rem}
+  .big{font-size:1.6rem; font-weight:900}
+  .star{color:#f59e0b}
+
+  footer{max-width:1100px; margin:2rem auto; padding:1rem; opacity:.8; font-size:.9rem}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <!-- floating confetti -->
+  <div class="confetti" id="confetti"></div>
+
+  <header>
+    <nav class="nav">
+      <div class="logo">
+        <div class="egg" aria-hidden="true"></div>
+        <div>
+          <div class="titlexl">SteppeTalk</div>
+          <div class="tag">Екі тіл — шексіз көкжиек</div>
+        </div>
+      </div>
+      <span class="spacer"></span>
+      <a href="#" data-view="home" class="tab active">🏠 Басы</a>
+      <a href="#" data-view="lessons" class="tab">📚 Сабақтар</a>
+      <a href="#" data-view="games" class="tab">🎮 Ойындар</a>
+      <a href="#" data-view="progress" class="tab">⭐ Прогресс</a>
+      <a href="#" data-view="profile" class="tab btn" style="color:white">👤 Профиль</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="view">
+      <div class="hero">
+        <div class="hero-card">
+          <h1>Қош келдіңіз! <span class="slogan">SteppeTalk</span> әлеміне! 🌈</h1>
+          <p class="small">Duolingo стиліндегі сүйкімді сайт: ағылшын мен қазақ тілін нөлден бастаймыз. Әріптерден — сөйлемдерге! Сурет, анимация, дыбыс және ойындар арқылы үйренейік. Тіркеліп, аватар таңдап, жұлдыз жина! ⭐</p>
+          <div class="tabs">
+            <button class="tab btn speak" data-text="Welcome to SteppeTalk! Let's play and learn!">🔊 Оқысын</button>
+            <button class="tab" onclick="showView('lessons')">📚 Сабаққа бару</button>
+            <button class="tab" onclick="showView('games')">🎮 Ойын ойнау</button>
+          </div>
+          <div class="progress" aria-label="жалпы прогресс"><span id="totalProgress" style="width:0%"></span></div>
+        </div>
+        <div class="bubble hero-card">
+          <div class="sun"></div>
+          <div class="cloud"></div>
+          <div style="position:absolute; right:22px; bottom:18px; font-size:64px">🦉</div>
+          <div style="position:absolute; left:22px; top:18px; font-size:56px">🦊</div>
+          <div style="position:absolute; left:42%; top:46%; font-size:48px; rotate:-10deg">🐣</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>✨ Нені аласыз?</h3>
+          <ul>
+            <li>9 ағылшын сабағы + 2 қазақша сабағы</li>
+            <li>4 ойын: Сурет салу, Орнына қой, Әріптерден сөз құра, Тыңда да таңда</li>
+            <li>Дыбыспен оқу (TTS), суреттер мен эмодзилер</li>
+            <li>Профиль, аватар, жұлдыздар мен күнделікті серия</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>📢 Кеңес</h3>
+          <p class="small">Дыбыс белгісін түртіп, сөздердің қалай айтылатынын тыңдаңыз. Оқыған кезде қайталап айту – ең жақсы әдіс!</p>
+        </div>
+        <div class="card">
+          <h3>🏆 Мақсат</h3>
+          <p class="small">Күн сайын кемінде 10 минут 🎯. Әр дұрыс жауап үшін ⭐ жұлдыз алып, жаңа сабақтарды ашыңыз.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSONS -->
+    <section id="lessons" class="view" style="display:none">
+      <div class="tabs">
+        <div class="pill">📚 Барлық сабақтар</div>
+        <div class="pill">🔊 Тындап-үйрен</div>
+      </div>
+      <div id="lessonList" class="grid"></div>
+      <div id="lessonPlayer" class="card" style="display:none; margin-top:1rem"></div>
+    </section>
+
+    <!-- GAMES -->
+    <section id="games" class="view" style="display:none">
+      <div class="grid">
+        <div class="card" id="game1">
+          <h3>🎨 Ойын 1: Сурет саламыз</h3>
+          <div class="tools">
+            <button class="tab" data-c="black">⚫ Қара</button>
+            <button class="tab" data-c="red">🔴 Қызыл</button>
+            <button class="tab" data-c="blue">🔵 Көк</button>
+            <button class="tab" data-c="green">🟢 Жасыл</button>
+            <input type="range" min="2" max="24" value="6" id="brush" />
+            <button class="tab" id="clearCanvas">♻️ Тазалау</button>
+            <button class="tab btn" id="saveCanvas">💾 Сақтау</button>
+          </div>
+          <canvas class="draw" id="draw"></canvas>
+        </div>
+
+        <div class="card" id="game2">
+          <h3>🧩 Ойын 2: Орнына қой (сөз ↔ сурет)</h3>
+          <p class="small">Сөздерді сәйкес суреттерге апарыңыз.</p>
+          <div class="drag-area" id="dragWords"></div>
+          <div class="drag-area" id="dropPics"></div>
+          <button class="tab btn" id="checkDrag">Тексеру</button>
+          <div id="dragResult" class="small"></div>
+        </div>
+
+        <div class="card" id="game3">
+          <h3>🔤 Ойын 3: Әріптерден сөз құра</h3>
+          <div class="small">Берілген сөз: <b id="targetWord">CAT</b></div>
+          <div class="tile-area" id="tiles"></div>
+          <div class="tile-area" id="slots" style="margin-top:.6rem"></div>
+          <button class="tab btn" id="checkWord">Тексеру</button>
+          <div id="wordResult" class="small"></div>
+        </div>
+
+        <div class="card" id="game4">
+          <h3>🎧 Ойын 4: Тыңда да таңда</h3>
+          <p class="small">Дыбысты тыңдап, дұрыс сөзді таңда.</p>
+          <div class="tabs">
+            <button class="tab btn" id="playAudio">🔊 Тыңдау</button>
+            <button class="tab" id="newAudio">🔁 Басқа сөз</button>
+          </div>
+          <div id="audioOptions" class="grid"></div>
+          <div id="audioResult" class="small"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="progress" class="view" style="display:none">
+      <div class="grid">
+        <div class="card">
+          <h3>⭐ Жұлдыздар және деңгей</h3>
+          <div class="stat"><span class="big star">★</span> <span class="big" id="stars">0</span> жұлдыз</div>
+          <div style="height:10px" class="progress"><span id="levelBar" style="width:0%"></span></div>
+          <div class="small" id="streak">🔥 Серия: 0 күн</div>
+        </div>
+        <div class="card">
+          <h3>📈 Сабақ прогресі</h3>
+          <div id="lessonProgress" class="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="view" style="display:none">
+      <div class="card">
+        <h3>👧 Профиль</h3>
+        <div class="profile-card">
+          <div>
+            <div id="currentAvatar" class="avatar" style="width:100px;height:100px; font-size:54px;">🐣</div>
+          </div>
+          <div>
+            <label>Аты-жөні: <input id="childName" placeholder="Атым..." /></label>
+            <label style="margin-left:1rem">Жасы: <input id="childAge" type="number" min="5" max="10" style="width:70px" /></label>
+            <div style="margin-top:.6rem">
+              <button class="tab btn" id="saveProfile">💾 Сақтау</button>
+            </div>
+            <p class="small" id="profileSaved" style="display:none">Сақталды! ✅</p>
+          </div>
+        </div>
+        <h4>Аватар таңдаңыз:</h4>
+        <div class="avatar-grid" id="avatars"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>© 2025 SteppeTalk · 🦉 Fun learning for kids · <span class="speaker speak" data-text="Thank you for learning with us!">🔊</span></div>
+  </footer>
+
+<script>
+  /* ========= Seed confetti ========= */
+  const conf = document.getElementById('confetti');
+  for(let i=0;i<90;i++){
+    const s = document.createElement('span');
+    const colors = ['#a78bfa','#fb7185','#38bdf8','#34d399','#fde047'];
+    s.style.left = Math.random()*100+'vw';
+    s.style.top = (Math.random()*-100)+'vh';
+    s.style.background = colors[i%colors.length];
+    s.style.animationDuration = (6+Math.random()*8)+'s';
+    s.style.animationDelay = (Math.random()*-6)+'s';
+    s.style.transform = `rotate(${Math.random()*360}deg)`;
+    conf.appendChild(s);
+  }
+
+  /* ========= Simple state ========= */
+  const $ = (q,ctx=document)=>ctx.querySelector(q);
+  const $$ = (q,ctx=document)=>Array.from(ctx.querySelectorAll(q));
+  const state = JSON.parse(localStorage.getItem('LL_STATE')||'{}');
+  state.profile ??= {name:'', age:'', avatar:'🐣'};
+  state.progress ??= {}; // lessonId -> {done:bool, score:0..100}
+  state.stars ??= 0; state.streak ??= {last:0, days:0};
+
+  function save(){ localStorage.setItem('LL_STATE', JSON.stringify(state)); }
+
+  function showView(id){
+    $$('.view').forEach(v=>v.style.display='none');
+    $('#'+id).style.display='block';
+    $$('.nav .tab').forEach(a=>a.classList.toggle('active', a.dataset.view===id));
+    if(id==='lessons') renderLessons();
+    if(id==='progress') renderProgress();
+    if(id==='profile') renderProfile();
+  }
+  $$('.nav a').forEach(a=>a.addEventListener('click', e=>{ e.preventDefault(); showView(a.dataset.view); }));
+
+  /* ========= Lessons Data ========= */
+  const lessons = [
+  {id:'en-1', lang:'en', title:'Alphabet A–Z', icon:'🔤', color:'i1',
+    explain:'The English alphabet has 26 letters.  <br> Each letter has a capital (big) and a small (little) form. Learning letters helps with reading and writing. The alphabet has 5 vowels (A, E, I, O, U) and 21 consonants. Sometimes the letter Y can also be a vowel. Each letter has its own name: A (эй) B (би) C (си), D (ди), E (и), F (эф), G (джи), H (эйч), I (ай), J (джей), K (кей), L (эл), M (эм), N (эн), O (оу), P (пи), Q (кью), R (ар), S (эс), T (ти), U (ю), V (ви), W (дабл-ю), X (экс), Y (уай), Z (зи/зед). Knowing the alphabet helps you spell your name, read new words, and sing the ABC song! 🎵',
+    items:[
+  {t:'A a', speak:'A', img:'🍎', tip:'A is for Apple'},
+  {t:'B b', speak:'B', img:'🐻', tip:'B is for Bear'},
+  {t:'C c', speak:'C', img:'🐱', tip:'C is for Cat'},
+  {t:'D d', speak:'D', img:'🐶', tip:'D is for Dog'},
+  {t:'E e', speak:'E', img:'🥚', tip:'E is for Egg'},
+  {t:'F f', speak:'F', img:'🐸', tip:'F is for Frog'},
+  {t:'G g', speak:'G', img:'🦒', tip:'G is for Giraffe'},
+  {t:'H h', speak:'H', img:'🏠', tip:'H is for House'},
+  {t:'I i', speak:'I', img:'🍦', tip:'I is for Ice cream'},
+  {t:'J j', speak:'J', img:'🤹', tip:'J is for Juggle'},
+  {t:'K k', speak:'K', img:'🦘', tip:'K is for Kangaroo'},
+  {t:'L l', speak:'L', img:'🦁', tip:'L is for Lion'},
+  {t:'M m', speak:'M', img:'🐒', tip:'M is for Monkey'},
+  {t:'N n', speak:'N', img:'巢', tip:'N is for Nest'},
+  {t:'O o', speak:'O', img:'🦉', tip:'O is for Owl'},
+  {t:'P p', speak:'P', img:'🦜', tip:'P is for Parrot'},
+  {t:'Q q', speak:'Q', img:'👸', tip:'Q is for Queen'},
+  {t:'R r', speak:'R', img:'🤖', tip:'R is for Robot'},
+  {t:'S s', speak:'S', img:'🐍', tip:'S is for Snake'},
+  {t:'T t', speak:'T', img:'🌴', tip:'T is for Tree'},
+  {t:'U u', speak:'U', img:'☂️', tip:'U is for Umbrella'},
+  {t:'V v', speak:'V', img:'🎻', tip:'V is for Violin'},
+  {t:'W w', speak:'W', img:'🌊', tip:'W is for Water'},
+  {t:'X x', speak:'X', img:'🎶', tip:'X is for Xylophone'},
+  {t:'Y y', speak:'Y', img:'🛶', tip:'Y is for Yacht'},
+  {t:'Z z', speak:'Z', img:'🦓', tip:'Z is for Zebra'}
+]
+
+  },
+  {id:'en-2', lang:'en', title:'Articles: a/an/the', icon:'📗', color:'i2',
+    explain:`In English we use "a" before words that start with a consonant sound (a cat, a book).
+Use "an" before words that start with a vowel sound (an apple, an egg).
+Use "the" when we talk about one specific thing (the sun, the moon).`,
+items:[
+  {t:'a cat', speak:'a cat', img:'🐱', tip:'a before consonant sounds'},
+  {t:'a dog', speak:'a dog', img:'🐶', tip:'a before consonant sounds'},
+  {t:'a book', speak:'a book', img:'📖', tip:'a before consonant sounds'},
+
+  {t:'an apple', speak:'an apple', img:'🍎', tip:'an before vowel sounds'},
+  {t:'an egg', speak:'an egg', img:'🥚', tip:'an before vowel sounds'},
+  {t:'an orange', speak:'an orange', img:'🍊', tip:'an before vowel sounds'},
+
+  {t:'the sun', speak:'the sun', img:'☀️', tip:'the for specific thing'},
+  {t:'the moon', speak:'the moon', img:'🌙', tip:'the for unique things'},
+  {t:'the teacher', speak:'the teacher', img:'👩‍🏫', tip:'the for known person'}
+]
+
+  },
+  {id:'en-3', lang:'en', title:'To be: am/is/are', icon:'🔧', color:'i3',
+    explain:`The verb "to be" shows what something is. 
+"I am" for yourself (I am happy). 
+"He/She/It is" for one person or thing (He is a boy). 
+"We/They are" for many (They are friends).`,
+items:[
+  {t:'I am happy', speak:'I am happy', img:'😊'},
+  {t:'He is a boy', speak:'He is a boy', img:'👦'},
+  {t:'She is a girl', speak:'She is a girl', img:'👧'},
+  {t:'They are friends', speak:'They are friends', img:'👭'},
+  {t:'We are students', speak:'We are students', img:'🎒'},
+  {t:'You are kind', speak:'You are kind', img:'🤗'}
+]
+
+  },
+  {id:'en-4', lang:'en', title:'Family', icon:'👨‍👩‍👧', color:'i4',
+    explain:`Family words show relatives: mother (mom), father (dad), sister, brother. 
+They are basic words to talk about people you love.`,
+items:[
+  {t:'mother', speak:'mother', img:'👩'},
+  {t:'father', speak:'father', img:'👨'},
+  {t:'sister', speak:'sister', img:'👧'},
+  {t:'brother', speak:'brother', img:'👦'},
+  {t:'grandmother', speak:'grandmother', img:'👵'},
+  {t:'grandfather', speak:'grandfather', img:'👴'},
+  {t:'baby', speak:'baby', img:'👶'}
+]
+
+  },
+  {id:'en-5', lang:'en', title:'Numbers 1–10', icon:'🔢', color:'i5',
+    explain:`Numbers are used to count. Learn one, two, three… up to ten. 
+They help in daily life: counting objects, age, time.`,
+items:[
+  {t:'one', speak:'one', img:'1️⃣'},
+  {t:'two', speak:'two', img:'2️⃣'},
+  {t:'three', speak:'three', img:'3️⃣'},
+  {t:'four', speak:'four', img:'4️⃣'},
+  {t:'five', speak:'five', img:'5️⃣'},
+  {t:'six', speak:'six', img:'6️⃣'},
+  {t:'seven', speak:'seven', img:'7️⃣'},
+  {t:'eight', speak:'eight', img:'8️⃣'},
+  {t:'nine', speak:'nine', img:'9️⃣'},
+  {t:'ten', speak:'ten', img:'🔟'}
+]
+
+  },
+  {id:'en-6', lang:'en', title:'Colors', icon:'🎨', color:'i1',
+    explain:`Colors describe how things look. 
+Red, blue, green are basic colors. 
+You can say: a red apple, a blue sky, green grass.`,
+items:[
+  {t:'red', speak:'red', img:'🟥'},
+  {t:'blue', speak:'blue', img:'🟦'},
+  {t:'green', speak:'green', img:'🟩'},
+  {t:'yellow', speak:'yellow', img:'💛'},
+  {t:'black', speak:'black', img:'⚫'},
+  {t:'white', speak:'white', img:'⚪'},
+  {t:'orange', speak:'orange', img:'🟧'}
+]
+
+  },
+  {id:'en-7', lang:'en', title:'Classroom', icon:'🏫', color:'i2',
+    explain:`In school we use many things: book to read, pencil to write, desk to sit at. 
+These are common classroom objects.`,
+items:[
+  {t:'book', speak:'book', img:'📘'},
+  {t:'pencil', speak:'pencil', img:'✏️'},
+  {t:'desk', speak:'desk', img:'🪑'},
+  {t:'chair', speak:'chair', img:'💺'},
+  {t:'bag', speak:'bag', img:'🎒'},
+  {t:'board', speak:'board', img:'🖊️'},
+  {t:'teacher', speak:'teacher', img:'👩‍🏫'}
+]
+
+  },
+  {id:'en-8', lang:'en', title:'Animals', icon:'🐾', color:'i3',
+    explain:`Animals are living creatures. 
+Cat, dog, bird are the first words to learn. 
+Use them to talk about pets and nature.`,
+items:[
+  {t:'cat', speak:'cat', img:'🐱'},
+  {t:'dog', speak:'dog', img:'🐶'},
+  {t:'bird', speak:'bird', img:'🐦'},
+  {t:'fish', speak:'fish', img:'🐟'},
+  {t:'horse', speak:'horse', img:'🐴'},
+  {t:'cow', speak:'cow', img:'🐮'},
+  {t:'elephant', speak:'elephant', img:'🐘'}
+]
+
+  },
+  {id:'en-9', lang:'en', title:'Shapes', icon:'🔺', color:'i4',
+    explain:`Shapes describe forms: circle (round), square (four equal sides), triangle (three sides). 
+Shapes are everywhere in math and life.`,
+items:[
+  {t:'circle', speak:'circle', img:'⚪'},
+  {t:'square', speak:'square', img:'🟦'},
+  {t:'triangle', speak:'triangle', img:'🔺'},
+  {t:'rectangle', speak:'rectangle', img:'▭'},
+  {t:'star', speak:'star', img:'⭐'},
+  {t:'heart', speak:'heart', img:'❤️'}
+]
+
+  },
+  // Kazakh
+  {id:'kz-1', lang:'kz', title:'Сәлемдесу', icon:'👋', color:'i5',
+    explain:`Қазақ тілінде амандасу мәдениетте өте маңызды. 
+"Сәлем!" – жалпы сәлемдесу. 
+"Қалыңыз қалай?" – көңіл-күйін сұрау. 
+"Рахмет" – алғыс білдіру.`,
+items:[
+  {t:'Сәлем!', speak:'Сәлем', img:'👋', tip:'Hello'},
+  {t:'Қалыңыз қалай?', speak:'Қалыңыз қалай', img:'🙂', tip:'How are you?'},
+  {t:'Менің атым...', speak:'Менің атым', img:'🙋', tip:'My name is...'},
+  {t:'Көріскенше!', speak:'Көріскенше', img:'🤝', tip:'See you!'},
+  {t:'Рахмет', speak:'Рахмет', img:'🙏', tip:'Thank you'}
+]
+
+  },
+  {id:'kz-2', lang:'kz', title:'Түстер', icon:'🌈', color:'i1',
+    explain:`Түстер – заттардың белгісі. 
+"Қызыл" – red, "көк" – blue, "жасыл" – green. 
+Күнделікті сөйлесуде көп қолданылады.`,
+items:[
+  {t:'қызыл', speak:'қызыл', img:'🟥', tip:'red'},
+  {t:'көк', speak:'көк', img:'🟦', tip:'blue'},
+  {t:'жасыл', speak:'жасыл', img:'🟩', tip:'green'},
+  {t:'сары', speak:'сары', img:'💛', tip:'yellow'},
+  {t:'ақ', speak:'ақ', img:'⚪', tip:'white'},
+  {t:'қара', speak:'қара', img:'⚫', tip:'black'}
+]
+
+  },
+  // Қазақ тілі сабақтары
+{id:'kz-3', lang:'kz', title:'Отбасы мүшелері', icon:'👨‍👩‍👧‍👦', color:'i2',
+explain:`Қазақ тілінде отбасы мүшелерін атау – күнделікті өмірде ең қажет сөздер. 
+«Әке» – father, «Ана» – mother. Сондай-ақ аға, әпке – үлкен бауырлар, ал іні, қарындас – кіші бауырлар. 
+Бұл сөздерді білу арқылы сен отбасыңды таныстыра аласың.`,
+ items:[
+  {t:'әке', speak:'Әке', img:'👨', tip:'Father'},
+  {t:'ана', speak:'Ана', img:'👩', tip:'Mother'},
+  {t:'аға', speak:'Аға', img:'👨‍🦱', tip:'Older brother'},
+  {t:'әпке', speak:'Әпке', img:'👩‍🦰', tip:'Older sister'},
+  {t:'қарындас', speak:'Қарындас', img:'👧', tip:'Younger sister'},
+  {t:'іні', speak:'Іні', img:'👦', tip:'Younger brother'}
+]},
+
+{id:'kz-4', lang:'kz', title:'Сандар 1–10', icon:'🔢', color:'i3',
+explain:`Қазақша сандарды үйрену санауға, уақыт айтуға, дүкенде сауда жасауға көмектеседі. 
+Сандар 1-ден 10-ға дейін: бір, екі, үш, төрт, бес, алты, жеті, сегіз, тоғыз, он.`,
+ items:[
+  {t:'бір', speak:'Бір', img:'1️⃣'},
+  {t:'екі', speak:'Екі', img:'2️⃣'},
+  {t:'үш', speak:'Үш', img:'3️⃣'},
+  {t:'төрт', speak:'Төрт', img:'4️⃣'},
+  {t:'бес', speak:'Бес', img:'5️⃣'},
+  {t:'алты', speak:'Алты', img:'6️⃣'},
+  {t:'жеті', speak:'Жеті', img:'7️⃣'},
+  {t:'сегіз', speak:'Сегіз', img:'8️⃣'},
+  {t:'тоғыз', speak:'Тоғыз', img:'9️⃣'},
+  {t:'он', speak:'Он', img:'🔟'}
+]},
+
+{id:'kz-5', lang:'kz', title:'Мектеп құралдары', icon:'🏫', color:'i4', explain:`Оқушыға ең қажет сөздер – мектеп құралдары. Қазақ тілінде «кітап» – book, 
+«дәптер» – notebook, «қалам» – pen, «қарындаш» – pencil. Бұл сөздер мектептегі күнделікті сабақта қолданылады.`,
+ items:[
+  {t:'кітап', speak:'Кітап', img:'📘', tip:'Book'},
+  {t:'дәптер', speak:'Дәптер', img:'📒', tip:'Notebook'},
+  {t:'қалам', speak:'Қалам', img:'🖊️', tip:'Pen'},
+  {t:'қарындаш', speak:'Қарындаш', img:'✏️', tip:'Pencil'},
+  {t:'өшіргіш', speak:'Өшіргіш', img:'🧽', tip:'Eraser'},
+  {t:'сызғыш', speak:'Сызғыш', img:'📏', tip:'Ruler'},
+  {t:'сөмке', speak:'Сөмке', img:'🎒', tip:'Bag'}
+]},
+
+];
+
+  function renderLessons(){
+    const list = $('#lessonList');
+    list.innerHTML = '';
+    lessons.forEach((L,idx)=>{
+      const done = state.progress[L.id]?.done;
+      const locked = idx>0 && !state.progress[lessons[idx-1].id]?.done; // simple chain unlock
+      const li = document.createElement('div');
+      li.className = 'lesson '+(locked?'locked':'');
+      li.innerHTML = `
+        <div class="icon ${L.color}">${L.icon}</div>
+        <div style="flex:1">
+          <div style="display:flex; align-items:center; gap:.6rem"><b>${L.title}</b> <span class="pill">${L.lang==='en'?'EN':'KZ'}</span> ${done?'<span class="pill">✅ Done</span>':''}</div>
+          <div class="progress"><span style="width:${state.progress[L.id]?.score||0}%"></span></div>
+        </div>
+        <button class="tab ${locked?'':'btn'}" ${locked?'disabled':''} data-open="${L.id}">${locked?'🔒 Құлыптаулы':'▶️ Оқу'}</button>
+      `;
+      list.appendChild(li);
+    });
+
+    // open handlers
+    $$('button[data-open]').forEach(b=>b.onclick=()=>openLesson(b.dataset.open));
+  }
+
+  function openLesson(id){
+  const L = lessons.find(x=>x.id===id);
+  const box = $('#lessonPlayer');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div style="display:flex; align-items:center; gap:.7rem">
+      <div class="pill">${L.icon}</div>
+      <h3 style="margin:0">${L.title}</h3>
+      <span class="pill">${L.lang==='en'?'English':'Қазақша'}</span>
+    </div>
+
+    ${L.explain ? `<div class="explainBox">
+        <p>${L.explain.replace(/\n/g,'<br>')}</p>
+      </div>` : ''}
+
+    <div class="grid" id="lessonItems"></div>
+
+    <div style="display:flex; gap:.6rem; align-items:center; margin-top:.8rem">
+      <button class="tab btn" id="finishLesson">Сабақты аяқтау</button>
+      <div class="small">Дұрыстар: <b id="correctCnt">0</b> / <b id="totalCnt">${L.items.length}</b></div>
+    </div>
+  `;
+
+    const cont = $('#lessonItems');
+    cont.innerHTML = '';
+    let correct = 0;
+    L.items.forEach(it=>{
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.innerHTML = `
+        <div style="display:flex; align-items:center; gap:.6rem; justify-content:space-between">
+          <div style="display:flex; align-items:center; gap:.8rem">
+            <div style="font-size:42px">${it.img||'🔤'}</div>
+            <div>
+              <div style="font-weight:900; font-size:1.1rem">${it.t}</div>
+              ${it.tip?`<div class="small" style="opacity:.8">${it.tip}</div>`:''}
+            </div>
+          </div>
+          <button class="tab speak" data-text="${it.speak||it.t}">🔊</button>
+        </div>
+        <div style="margin-top:.6rem">
+          <label class="small">Жазып көр: <input class="answer" data-say="${(it.speak||it.t).toLowerCase()}" placeholder="type here..." style="padding:.45rem .6rem; border-radius:10px; border:2px dashed #00000022"/></label>
+          <span class="small res"></span>
+        </div>
+      `;
+      cont.appendChild(c);
+    });
+
+    // speaking buttons
+    $$('.speak', box).forEach(b=>b.onclick=()=>say(b.dataset.text, L.lang));
+
+    // typing checks
+    $$('.answer', box).forEach(inp=>{
+      inp.addEventListener('change', ()=>{
+        const val = inp.value.trim().toLowerCase();
+        const ok = val === inp.dataset.say.toLowerCase();
+        const res = inp.parentElement.nextElementSibling;
+        if(ok){ correct++; res.textContent=' ✅'; res.style.color='#16a34a'; state.stars+=2; bumpStars(); }
+        else{ res.textContent=' ❌'; res.style.color='#ef4444'; }
+        $('#correctCnt').textContent = correct;
+      });
+    });
+
+    $('#finishLesson').onclick = ()=>{
+      const score = Math.round((correct/(L.items.length||1))*100);
+      state.progress[L.id] = {done:true, score};
+      state.stars += Math.max(1, Math.round(score/20));
+      updateStreak(); save();
+      renderLessons(); renderProgress();
+      say('Great job! Lesson complete!', 'en');
+    };
+  }
+
+  /* ========= TTS (speech) ========= */
+  function say(text, lang){
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang==='kz'?'kk-KZ':'en-US';
+    u.rate = 1; u.pitch = 1; u.volume = 1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  $$('.speak').forEach(b=>b.onclick=()=>say(b.dataset.text, 'en'));
+
+  /* ========= Games ========= */
+  // 1) Drawing
+  const cvs = $('#draw'); const ctx = cvs.getContext('2d');
+  function fitCanvas(){ const r=cvs.getBoundingClientRect(); cvs.width=r.width*devicePixelRatio; cvs.height=260*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio); }
+  fitCanvas(); addEventListener('resize', fitCanvas);
+  let drawing=false, color='black';
+  $('#brush').oninput=()=>{};
+  $('#clearCanvas').onclick=()=>{ ctx.clearRect(0,0,cvs.width, cvs.height);} 
+  $$('#game1 .tools .tab[data-c]').forEach(b=>b.onclick=()=>color=b.dataset.c);
+  cvs.addEventListener('pointerdown', e=>{drawing=true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY)});
+  cvs.addEventListener('pointermove', e=>{ if(!drawing) return; ctx.lineWidth = +$('#brush').value; ctx.lineCap='round'; ctx.strokeStyle=color; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); });
+  addEventListener('pointerup', ()=>drawing=false);
+  $('#saveCanvas').onclick=()=>{
+    const url = cvs.toDataURL('image/png');
+    const a = document.createElement('a'); a.href=url; a.download='drawing.png'; a.click();
+    state.stars+=3; bumpStars(); save();
+  };
+
+  // 2) Drag words to pictures
+  const dragData = [
+    {word:'cat', pic:'🐱'}, {word:'dog', pic:'🐶'}, {word:'sun', pic:'☀️'}, {word:'book', pic:'📘'}
+  ];
+  function renderDrag(){
+    const w = $('#dragWords'), p=$('#dropPics'); w.innerHTML=''; p.innerHTML='';
+    // words
+    shuffle([...dragData]).forEach(d=>{
+      const div = document.createElement('div');
+      div.className='draggable'; div.draggable=true; div.textContent=d.word; div.dataset.word=d.word;
+      div.addEventListener('dragstart', ev=>ev.dataTransfer.setData('text', d.word));
+      w.appendChild(div);
+    });
+    // pictures
+    shuffle([...dragData]).forEach(d=>{
+      const z = document.createElement('div'); z.className='dropzone'; z.dataset.word=d.word; z.innerHTML=`<div style="font-size:36px">${d.pic}</div><div class="small">Drop word</div>`;
+      z.addEventListener('dragover', ev=>ev.preventDefault());
+      z.addEventListener('drop', ev=>{
+        ev.preventDefault(); const w = ev.dataTransfer.getData('text'); z.textContent=w; z.dataset.fill=w; });
+      p.appendChild(z);
+    });
+  }
+  renderDrag();
+  $('#checkDrag').onclick=()=>{
+    let good=0; $$('.dropzone').forEach(z=>{ if(z.dataset.fill===z.dataset.word){ z.style.borderColor='#86efac'; good++; } else { z.style.borderColor='#fecaca'; }});
+    $('#dragResult').textContent = `Дұрыс: ${good}/${dragData.length}`;
+    if(good===dragData.length){ state.stars+=5; bumpStars(); save(); say('Amazing!', 'en'); }
+  };
+
+  // 3) Build word from letters
+  const words = ['CAT','DOG','BIRD','BOOK'];
+  let current = words[0];
+  function renderWord(){
+    current = words[Math.floor(Math.random()*words.length)];
+    $('#targetWord').textContent=current;
+    const letters = current.split('');
+    const tiles = shuffle([...letters, ...randomLetters(letters.length)]).slice(0, letters.length+2);
+    const area = $('#tiles'); const slots = $('#slots'); area.innerHTML=''; slots.innerHTML='';
+    tiles.forEach(ch=>{
+      const t=document.createElement('div'); t.textContent=ch; t.className='tile'; t.draggable=true; t.addEventListener('dragstart', ev=>ev.dataTransfer.setData('text', ch)); area.appendChild(t);
+    });
+    letters.forEach(()=>{
+      const s=document.createElement('div'); s.className='slot'; s.addEventListener('dragover', ev=>ev.preventDefault()); s.addEventListener('drop', ev=>{ev.preventDefault(); s.textContent=ev.dataTransfer.getData('text');}); slots.appendChild(s);
+    });
+  }
+  renderWord();
+  $('#checkWord').onclick=()=>{
+    const guess = $$('#slots .slot').map(s=>s.textContent).join('');
+    if(guess===current){ $('#wordResult').textContent='Жарайсың! ✅'; state.stars+=4; bumpStars(); save(); say(current.toLowerCase(), 'en'); }
+    else $('#wordResult').textContent='Қайталап көр! ❌';
+  };
+
+  // 4) Listen and choose
+  const audioPool = ['cat','dog','bird','book','red','blue','green','one','two'];
+  let targetAudio = audioPool[0];
+  function newAudioRound(){ targetAudio = audioPool[Math.floor(Math.random()*audioPool.length)]; renderOptions(); }
+  function renderOptions(){
+    const cont = $('#audioOptions'); cont.innerHTML='';
+    const options = shuffle([targetAudio, ...shuffle(audioPool).slice(0,3)]).slice(0,4);
+    options.forEach(o=>{
+      const b=document.createElement('button'); b.className='option'; b.textContent=o; b.onclick=()=>{
+        if(o===targetAudio){ b.classList.add('correct'); state.stars+=2; bumpStars(); save(); say('Correct!', 'en'); }
+        else { b.classList.add('wrong'); say('Try again', 'en'); }
+      }; cont.appendChild(b);
+    });
+  }
+  $('#playAudio').onclick=()=>say(targetAudio, 'en');
+  $('#newAudio').onclick=()=>{ newAudioRound(); say('Listen', 'en'); };
+  newAudioRound();
+
+  /* ========= Profile ========= */
+  const avatarSet = ['🐣','🦊','🐸','🐰','🐨','🐱','🐶','🐵','🦄','🐯','🐼','🐷','🦉','🐻'];
+  function renderProfile(){
+    $('#childName').value = state.profile.name||'';
+    $('#childAge').value = state.profile.age||'';
+    $('#currentAvatar').textContent = state.profile.avatar||'🐣';
+    const grid = $('#avatars'); grid.innerHTML='';
+    avatarSet.forEach(a=>{
+      const i = document.createElement('div'); i.className='avatar'; i.textContent=a; if(a===state.profile.avatar) i.classList.add('selected');
+      i.onclick=()=>{ state.profile.avatar=a; save(); renderProfile(); };
+      grid.appendChild(i);
+    });
+  }
+  $('#saveProfile').onclick=()=>{ state.profile.name=$('#childName').value.trim(); state.profile.age=$('#childAge').value; save(); $('#profileSaved').style.display='block'; setTimeout(()=>$('#profileSaved').style.display='none', 1200); };
+
+  /* ========= Progress ========= */
+  function bumpStars(){ $('#stars').textContent = state.stars; const level = Math.min(100, (state.stars%100)); $('#levelBar').style.width = level+'%'; updateTotals(); }
+  function updateTotals(){
+    const doneCount = Object.values(state.progress).filter(p=>p.done).length;
+    const total = lessons.length; const pct = Math.round((doneCount/total)*100);
+    $('#totalProgress').style.width = pct+'%';
+  }
+  function updateStreak(){
+    const today = Math.floor(Date.now()/86400000);
+    if(state.streak.last===today-1) state.streak.days++;
+    else if(state.streak.last!==today) state.streak.days=1; // reset or start
+    state.streak.last=today; save();
+  }
+  function renderProgress(){
+    bumpStars();
+    $('#streak').textContent = `🔥 Серия: ${state.streak.days||0} күн`;
+    const lp = $('#lessonProgress'); lp.innerHTML='';
+    lessons.forEach(L=>{
+      const p = state.progress[L.id]?.score||0; const box=document.createElement('div'); box.className='lesson';
+      box.innerHTML = `<div class="icon ${L.color}">${L.icon}</div><div style="flex:1"><b>${L.title}</b><div class="progress"><span style="width:${p}%"></span></div></div><div class="pill">${p}%</div>`;
+      lp.appendChild(box);
+    });
+  }
+
+  /* ========= Helpers ========= */
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a }
+  function randomLetters(n){ const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ'; return Array.from({length:n},()=>ABC[Math.floor(Math.random()*ABC.length)]); }
+
+  // Init
+  renderLessons(); renderProgress(); renderProfile(); updateTotals();
+
+  // Welcome TTS once
+  setTimeout(()=>{ try{ say('Welcome! Tap a lesson to start!', 'en'); }catch{} }, 600);
+</script>
+</body>
+</html>
