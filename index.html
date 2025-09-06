@@ -37,9 +37,44 @@
   .nav{
     max-width:1100px; margin:0 auto; padding:.6rem 1rem; display:flex; align-items:center; gap:1rem;
   }
-  .logo{display:flex; align-items:center; gap:.6rem; font-weight:800; letter-spacing:.3px;}
-  .egg{width:36px; height:36px; border-radius:50%; background: radial-gradient(circle at 30% 30%, #fff, #fef3c7 60%, #fde68a 100%); position:relative; box-shadow:0 4px 0 #f59e0b;}
-  .egg::after{content:""; position:absolute; inset:8px; border-radius:50%; background:radial-gradient(circle at 40% 40%, #fff, #fde68a 70%);} 
+  .logo {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 900;
+  letter-spacing: .5px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.logo-icon {
+  font-size: 1.6rem;
+  animation: wave 2s infinite;
+}
+
+.logo-text {
+  font-family: "Poppins", sans-serif;
+  font-size: 1.6rem;
+}
+
+.logo-flags {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+.logo-flags:hover {
+  transform: scale(1.2);
+  opacity: 1;
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(15deg); }
+}
+
+
   .titlexl{font-size:1.1rem}
   .tag{font-size:.75rem; padding:.2rem .5rem; border-radius:999px; background:#ecfeff; color:#0ea5e9; border:1px dashed #0ea5e950}
   .spacer{flex:1}
@@ -98,19 +133,154 @@
 }
 
 
-  /* Games */
-  canvas.draw{width:100%; height:260px; border-radius:16px; background:#fff; box-shadow:inset 0 0 0 2px #00000010}
-  .tools{display:flex; gap:.4rem; flex-wrap:wrap; margin:.6rem 0}
-  .drag-area{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px}
-  .draggable, .dropzone{padding:.7rem; border-radius:14px; border:2px dashed #00000022; background:#fff; text-align:center; font-weight:800}
-  .draggable{cursor:grab}
-  .dropzone{min-height:56px}
-  .tile-area{display:flex; gap:.5rem; flex-wrap:wrap}
-  .tile{padding:.6rem .8rem; border-radius:12px; background:#e0e7ff; border:2px solid #c7d2fe; cursor:grab; font-weight:900; letter-spacing:1px}
-  .slot{width:40px; height:40px; display:grid; place-items:center; border-radius:10px; border:2px dashed #00000020; background:#fff}
-  .option{padding:.6rem .8rem; border-radius:12px; background:#fff; border:2px dashed #00000022; cursor:pointer}
-  .option.correct{background:#dcfce7; border-color:#86efac}
-  .option.wrong{background:#fee2e2; border-color:#fecaca}
+/* ===== Games — large cute green buttons + polished game UI (scope: #games) ===== */
+/* Paste this replacing the previous games block in your <style> */
+  #games .card {
+  background: linear-gradient(180deg, #ffffff, #f7fff7);
+  border-radius: 20px;
+  padding: 1.25rem;
+  border: 2px solid rgba(3, 105, 72, 0.06);
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.06);
+  transition: transform .24s ease, box-shadow .24s ease;
+}
+#games .card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(2,6,23,0.10); }
+
+/* BIG CUTE GREEN BUTTONS - scoped to games only */
+#games button,
+#games .tab,
+#games .btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  color: white;
+  font-weight: 900;
+  font-size: 1.15rem;          /* large text */
+  padding: 0.85rem 1.25rem;    /* roomy touch target */
+  border-radius: 14px;
+  box-shadow: 0 8px 0 rgba(6, 95, 46, 0.18), 0 12px 30px rgba(16,185,129,0.08);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+}
+#games button:hover { transform: translateY(-6px) scale(1.03); filter:brightness(1.03); }
+#games button:active { transform: translateY(-2px) scale(.995); box-shadow: 0 4px 0 rgba(6,95,46,0.12); }
+#games button:focus { outline: none; box-shadow: 0 0 0 8px rgba(16,185,129,0.12); }
+
+/* Special True/False buttons — still green but with contrast colors */
+#games #btnTrue {
+  background: linear-gradient(135deg,#34d399 0%,#059669 100%);
+  color:#042c1b;
+}
+#games #btnFalse {
+  background: linear-gradient(135deg,#86efac 0%,#34d399 100%);
+  color:#044028;
+}
+
+/* Memory / Card tiles */
+#games #memoryBoard { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:12px; margin-top:12px; }
+#games .cardTile {
+  aspect-ratio:1/1;
+  border-radius:16px;
+  background: linear-gradient(135deg,#e9d5ff,#fef3c7);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:900; font-size:1.25rem; color:#07304a;
+  cursor:pointer;
+  transition: transform .36s cubic-bezier(.2,.9,.2,1), background .28s;
+  box-shadow: 0 8px 18px rgba(2,6,23,0.06);
+  user-select:none;
+  transform-style: preserve-3d;
+  perspective: 800px;
+}
+#games .cardTile.flipped {
+  background: linear-gradient(135deg,#ffffff,#dffcf1);
+  transform: rotateY(180deg) scale(1.02);
+  color:#064e3b;
+  box-shadow: 0 12px 26px rgba(6,95,46,0.12);
+}
+
+/* Big TF question text */
+#games #tfQuestion { font-size:1.45rem; font-weight:900; color:#064e3b; margin:10px 0; }
+
+/* Word completion buttons (letters) */
+#games #letterOptions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+#games .letterBtn {
+  background: linear-gradient(135deg,#dbeafe 0%,#bae6fd 100%);
+  color:#07304a;
+  border-radius:12px;
+  padding:.9rem 1.1rem;
+  font-weight:900;
+  font-size:1.25rem;
+  box-shadow: 0 8px 18px rgba(59,130,246,0.08);
+  transition: transform .12s, filter .12s;
+  cursor:pointer;
+}
+#games .letterBtn:hover { transform: translateY(-6px) scale(1.05); filter:brightness(1.02); }
+
+/* Audio / picture / quiz option buttons (uniform look) */
+#games #audioOptions button,
+#games #pictureOptions button,
+#games #quizOptions button,
+#games .option {
+  background: linear-gradient(135deg,#eafff0 0%,#d1fae5 100%);
+  color:#05472a;
+  border-radius:12px;
+  padding:.75rem 1rem;
+  font-weight:800;
+  font-size:1.05rem;
+  border:2px solid rgba(6,95,46,0.06);
+  box-shadow: 0 8px 18px rgba(16,185,129,0.06);
+  cursor:pointer;
+  transition: transform .12s, box-shadow .12s;
+}
+#games #audioOptions button:hover,
+#games #pictureOptions button:hover,
+#games #quizOptions button:hover,
+#games .option:hover { transform: translateY(-6px) scale(1.02); }
+
+/* Correct / Wrong visual states */
+#games .option.correct,
+#games .option--correct {
+  background: linear-gradient(135deg,#bbf7d0,#86efac);
+  color:#05472a;
+  border-color: rgba(6,95,46,0.12);
+  box-shadow: 0 12px 26px rgba(34,197,94,0.14);
+}
+#games .option.wrong,
+#games .option--wrong {
+  background: linear-gradient(135deg,#ffdde0,#fecaca);
+  color:#5f0610;
+  border-color: rgba(239,68,68,0.08);
+  box-shadow: 0 12px 26px rgba(239,68,68,0.10);
+}
+
+#game6 {
+  background: linear-gradient(180deg, #ffffff, #f7fff7);
+    border-radius: 20px;
+    padding: 1.25rem;
+    border: 2px solid rgba(3, 105, 72, 0.06);
+    box-shadow: 0 12px 30px rgba(2, 6, 23, 0.06);
+    transition: transform .24s ease, box-shadow .24s ease;
+}
+
+
+/* Picture area (big emoji) */
+#games #pictureArea { font-size:4.5rem; line-height:1; margin-bottom:.6rem; }
+
+/* Quiz question */
+#games #quizQuestion { font-size:1.3rem; font-weight:900; color:#064e3b; margin-bottom:.6rem; }
+
+/* Small screens — make things even bigger for touch */
+@media (max-width:720px){
+  #games button, #games .tab, #games .btn { font-size:1.2rem; padding:1rem 1.2rem; border-radius:14px; }
+  #games .cardTile { font-size:1.6rem; border-radius:14px; }
+  #games .letterBtn { font-size:1.3rem; padding:1rem 1.1rem; }
+  #games #pictureArea { font-size:5.5rem; }
+}
+
 
   /* Profile */
   .profile-card{display:grid; grid-template-columns:120px 1fr; gap:1rem; align-items:center}
@@ -135,11 +305,12 @@
   <header>
     <nav class="nav">
       <div class="logo">
-        <div class="egg" aria-hidden="true"></div>
-        <div>
-          <div class="titlexl">SteppeTalk</div>
-          <div class="tag">Екі тіл — шексіз көкжиек</div>
-        </div>
+        <span class="logo-icon">🌾</span>
+        <span class="logo-text">
+          <span style="color:#008037;">Steppe</span>
+          <span style="color:#FF8C00;">Talk</span>
+        </span>
+        <span class="logo-flags">🇰🇿 | 🌍</span>
       </div>
       <span class="spacer"></span>
       <a href="#" data-view="home" class="tab active">🏠 Басы</a>
@@ -207,49 +378,60 @@
     <!-- GAMES -->
     <section id="games" class="view" style="display:none">
       <div class="grid">
-        <div class="card" id="game1">
-          <h3>🎨 Ойын 1: Сурет саламыз</h3>
-          <div class="tools">
-            <button class="tab" data-c="black">⚫ Қара</button>
-            <button class="tab" data-c="red">🔴 Қызыл</button>
-            <button class="tab" data-c="blue">🔵 Көк</button>
-            <button class="tab" data-c="green">🟢 Жасыл</button>
-            <input type="range" min="2" max="24" value="6" id="brush" />
-            <button class="tab" id="clearCanvas">♻️ Тазалау</button>
-            <button class="tab btn" id="saveCanvas">💾 Сақтау</button>
-          </div>
-          <canvas class="draw" id="draw"></canvas>
-        </div>
+        <!-- Ойын 1: Жұп тап -->
+    <div class="card" id="game1">
+      <h3>🃏 Ойын 1: Жұп тап (сөз ↔ сурет)</h3>
+      <div class="memory" id="memoryBoard"></div>
+      <div id="memoryResult"></div>
+    </div>
 
-        <div class="card" id="game2">
-          <h3>🧩 Ойын 2: Орнына қой (сөз ↔ сурет)</h3>
-          <p class="small">Сөздерді сәйкес суреттерге апарыңыз.</p>
-          <div class="drag-area" id="dragWords"></div>
-          <div class="drag-area" id="dropPics"></div>
-          <button class="tab btn" id="checkDrag">Тексеру</button>
-          <div id="dragResult" class="small"></div>
-        </div>
+    <!-- Ойын 2: True / False -->
+    <div class="card" id="game2">
+      <h3>✅❌ Ойын 2: Дұрыс па, бұрыс па?</h3>
+      <div class="big-text" id="tfQuestion">Сұрақ осында</div>
+      <button class="true" onclick="answerTF(true)">Дұрыс</button>
+      <button class="false" onclick="answerTF(false)">Бұрыс</button>
+      <div id="tfResult"></div>
+    </div>
 
-        <div class="card" id="game3">
-          <h3>🔤 Ойын 3: Әріптерден сөз құра</h3>
-          <div class="small">Берілген сөз: <b id="targetWord">CAT</b></div>
-          <div class="tile-area" id="tiles"></div>
-          <div class="tile-area" id="slots" style="margin-top:.6rem"></div>
-          <button class="tab btn" id="checkWord">Тексеру</button>
-          <div id="wordResult" class="small"></div>
-        </div>
+    <!-- Ойын 3: Көп таңдаулы сұрақтар -->
+    <div class="card" id="game3">
+      <h3>❓ Ойын 3: Сұрақ таңда</h3>
+      <div class="big-text" id="quizQ">Сұрақ</div>
+      <div class="options" id="quizOptions"></div>
+      <div id="quizResult"></div>
+    </div>
 
-        <div class="card" id="game4">
-          <h3>🎧 Ойын 4: Тыңда да таңда</h3>
-          <p class="small">Дыбысты тыңдап, дұрыс сөзді таңда.</p>
-          <div class="tabs">
-            <button class="tab btn" id="playAudio">🔊 Тыңдау</button>
-            <button class="tab" id="newAudio">🔁 Басқа сөз</button>
-          </div>
-          <div id="audioOptions" class="grid"></div>
-          <div id="audioResult" class="small"></div>
-        </div>
+    <!-- Ойын 4: Тыңда да таңда -->
+    <div class="card" id="game4">
+      <h3>🎧 Ойын 4: Тыңда да таңда</h3>
+      <p class="small">Дыбысты тыңдап, дұрыс сөзді таңда.</p>
+      <div class="tabs">
+        <button class="tab btn" id="playAudio">🔊 Тыңдау</button>
+        <button class="tab" id="newAudio">🔁 Басқа сөз</button>
       </div>
+      <div id="audioOptions" class="grid"></div>
+      <div id="audioResult" class="small"></div>
+    </div>
+  </div>
+
+    <!-- Ойын 5: Суретті тап -->
+    <div class="card" id="game5">
+      <h3>🖼 Ойын 5: Суретті тап</h3>
+      <div class="big-text" id="imgQ">Сұрақ</div>
+      <div class="options" id="imgOptions"></div>
+      <div id="imgResult"></div>
+    </div>
+
+    <!-- Ойын 6: Сөз құрастыр -->
+    <div id="game6" class="game">
+      <h2>Әріпті тап ✍️</h2>
+      <p class="hidden-letter" id="wordDisplay"></p>
+      <div id="letterChoices"></div>
+      <button onclick="nextWord()">Келесі сөз ➡️</button>
+      <p id="result6"></p>
+    </div>
+
     </section>
 
     <!-- PROGRESS -->
@@ -556,6 +738,91 @@ explain:`Қазақша сандарды үйрену санауға, уақыт
   {t:'сызғыш', speak:'Сызғыш', img:'📏', tip:'Ruler'},
   {t:'сөмке', speak:'Сөмке', img:'🎒', tip:'Bag'}
 ]},
+{id:'kz-6', lang:'kz', title:'Қазақ әліпбиі', icon:'🔤', color:'i5', 
+ explain:`Бұл сабақта сен қазақ тілінің барлық әріптерін үйренесің.  
+Әліпбиде 42 әріп бар. Олар дауысты және дауыссыз болып бөлінеді.  
+
+- Дауысты дыбыстар — созылып айтылады, ән сияқты: А, Ә, Е, И, І, О, Ө, Ұ, Ү, У, Ы, Ю.  
+- Дауыссыз дыбыстар — қысқа айтылады, кедергі бар: Б, В, Г, Ғ, Д, Ж, З, Й, К, Қ, Л, М, Н, Ң, П, Р, С, Т, Ф, Х, Һ, Ц, Ч, Ш, Щ.  
+
+Әр әріпке бір сурет есте сақтауға көмектеседі!`,
+ items:[
+  {t:'А', speak:'А', img:'🍎', tip:'Алма (Apple)'},
+  {t:'Ә', speak:'Ә', img:'🌸', tip:'Әдемі гүл (Flower)'},
+  {t:'Б', speak:'Б', img:'🧁', tip:'Бәліш (Bread)'},
+  {t:'В', speak:'В', img:'🚃', tip:'Вагон (Wagon)'},
+  {t:'Г', speak:'Г', img:'🎸', tip:'Гитара (Guitar)'},
+  {t:'Ғ', speak:'Ғ', img:'👨‍🚀', tip:'Ғарыш (Space)'},
+  {t:'Д', speak:'Д', img:'🔄', tip:'Дөңгелек (circle)'},
+  {t:'Е', speak:'Е', img:'🍖', tip:'Ет (Horse/Meat)'},
+  {t:'Ё', speak:'Ё', img:'🦔', tip:'Ёжик (Hedgehog – орыс тілінен)'},
+  {t:'Ж', speak:'Ж', img:'🐞', tip:'Жәндік (Bug)'},
+  {t:'З', speak:'З', img:'🦓', tip:'Зебра (Zebra)'},
+  {t:'И', speak:'И', img:'🍦', tip:'Балмұздақ (Ice cream)'},
+  {t:'Й', speak:'Й', img:'🥛', tip:'Йогурт (Yogurt)'},
+  {t:'К', speak:'К', img:'👓', tip:'Көзілдірік (glasses)'},
+  {t:'Қ', speak:'Қ', img:'🪆', tip:'Қуыршақ (Doll)'},
+  {t:'Л', speak:'Л', img:'🍋', tip:'Лимон (Lemon)'},
+  {t:'М', speak:'М', img:'🧈', tip:'Май (butter)'},
+  {t:'Н', speak:'Н', img:'🍞', tip:'Нан (bread)'},
+  {t:'Ң', speak:'Ң', img:'🎶', tip:'Ән (Song)'},
+  {t:'О', speak:'О', img:'🍊', tip:'Апельсин (Orange)'},
+  {t:'Ө', speak:'Ө', img:'🪴', tip:'Өсімдік (plant)'},
+  {t:'П', speak:'П', img:'🧅', tip:'Пияз (Potato/Onion)'},
+  {t:'Р', speak:'Р', img:'🚀', tip:'Ракета (Rocket)'},
+  {t:'С', speak:'С', img:'☀️', tip:'Сәуле (Sun)'},
+  {t:'Т', speak:'Т', img:'🌷', tip:'Тюльпан (Tulip)'},
+  {t:'У', speak:'У', img:'🦉', tip:'Үкі (Owl)'},
+  {t:'Ұ', speak:'Ұ', img:'🪺', tip:'Ұя (nest)'},
+  {t:'Ү', speak:'Ү', img:'🦆', tip:'Үйрек (Cucumber/Duck)'},
+  {t:'Ф', speak:'Ф', img:'📷', tip:'Фотоаппарат (Camera)'},
+  {t:'Х', speak:'Х', img:'🤴', tip:'Хан (King)'},
+  {t:'Һ', speak:'Һ', img:'🐎', tip:'Һау иһәәә (Horse cry)'},
+  {t:'Ц', speak:'Ц', img:'🎯', tip:'Цирк (Circus)'},
+  {t:'Ч', speak:'Ч', img:'🍫', tip:'Шоколад (Chocolate)'},
+  {t:'Ш', speak:'Ш', img:'🦰', tip:'Шаш (hair)'},
+  {t:'Щ', speak:'Щ', img:'🦷', tip:'Щетка (brush)'},
+  {t:'Ы', speak:'Ы', img:'☀️', tip:'Ыстық (Hot)'},
+  {t:'І', speak:'І', img:'🪤', tip:'Ірімшік (cheese)'},
+  {t:'Э', speak:'Э', img:'🚁', tip:'Экипаж (Crew/Helicopter)'},
+  {t:'Ю', speak:'Ю', img:'🏠', tip:'Юрта (yurt)'},
+  {t:'Я', speak:'Я', img:'🍒', tip:'Ягода (Berry)'},
+ ]},
+ {id:'kz-7', lang:'kz', title:'Жіктеу есімдіктері', icon:'🙋‍♂️', color:'i6',
+ explain:`Бұл сабақта сен өзіңді және басқаларды атауды үйренесің.  
+Жіктеу есімдіктері — адамды немесе затты атаудың ең қысқа жолы.  
+Олар сөйлемде кім туралы айтылып жатқанын көрсетеді.  
+
+🔹 **Жіктеу есімдіктері 3 жаққа бөлінеді:**  
+- **I жақ (сөйлеп тұрған адам):** Мен, Біз.  
+- **II жақ (тыңдаушы адам):** Сен, Сіз, Сендер, Сіздер.  
+- **III жақ (басқа адам):** Ол, Олар.  
+
+Мысалы:  
+- Мен оқушымын.  
+- Сен ойнап жүрсің.  
+- Ол кітап оқып отыр.  
+- Біз мектептеміз.  
+- Олар достарымен ойнап жүр.  
+
+Жіктеу есімдіктері сөйлесуде ең көп қолданылады. Сондықтан оларды жақсылап жаттап алсаң, сөйлем құру жеңіл болады! 🚀`,
+ 
+ items:[
+  {t:'Мен', speak:'Мен', img:'🧑', tip:'I'},
+  {t:'Сен', speak:'Сен', img:'🧒', tip:'You (singular)'},
+  {t:'Сіз', speak:'Сіз', img:'🧑‍🏫', tip:'You (formal)'},
+  {t:'Ол', speak:'Ол', img:'👤', tip:'He/She'},
+  {t:'Біз', speak:'Біз', img:'👨‍👩‍👧', tip:'We'},
+  {t:'Сендер', speak:'Сендер', img:'🧑‍🤝‍🧑', tip:'You (plural)'},
+  {t:'Сіздер', speak:'Сіздер', img:'👥', tip:'You (formal plural)'},
+  {t:'Олар', speak:'Олар', img:'👨‍👩‍👧‍👦', tip:'They'},
+  {t:'Менің', speak:'Менің', img:'📌', tip:'My'},
+  {t:'Сенің', speak:'Сенің', img:'📌', tip:'Your'},
+  {t:'Оның', speak:'Оның', img:'📌', tip:'His/Her'},
+  {t:'Біздің', speak:'Біздің', img:'📌', tip:'Our'},
+  {t:'Сендердің', speak:'Сендердің', img:'📌', tip:'Your (plural)'},
+  {t:'Олардың', speak:'Олардың', img:'📌', tip:'Their'}
+]},
 
 ];
 
@@ -665,77 +932,113 @@ explain:`Қазақша сандарды үйрену санауға, уақыт
   $$('.speak').forEach(b=>b.onclick=()=>say(b.dataset.text, 'en'));
 
   /* ========= Games ========= */
-  // 1) Drawing
-  const cvs = $('#draw'); const ctx = cvs.getContext('2d');
-  function fitCanvas(){ const r=cvs.getBoundingClientRect(); cvs.width=r.width*devicePixelRatio; cvs.height=260*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio); }
-  fitCanvas(); addEventListener('resize', fitCanvas);
-  let drawing=false, color='black';
-  $('#brush').oninput=()=>{};
-  $('#clearCanvas').onclick=()=>{ ctx.clearRect(0,0,cvs.width, cvs.height);} 
-  $$('#game1 .tools .tab[data-c]').forEach(b=>b.onclick=()=>color=b.dataset.c);
-  cvs.addEventListener('pointerdown', e=>{drawing=true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY)});
-  cvs.addEventListener('pointermove', e=>{ if(!drawing) return; ctx.lineWidth = +$('#brush').value; ctx.lineCap='round'; ctx.strokeStyle=color; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); });
-  addEventListener('pointerup', ()=>drawing=false);
-  $('#saveCanvas').onclick=()=>{
-    const url = cvs.toDataURL('image/png');
-    const a = document.createElement('a'); a.href=url; a.download='drawing.png'; a.click();
-    state.stars+=3; bumpStars(); save();
-  };
+  //* Ойын 1: Жұп тап */
+const pairs=[{w:"Әке",e:"👨"},{w:"Ана",e:"👩"},{w:"Кітап",e:"📘"},{w:"Дәптер",e:"📒"},{w:"Қалам",e:"🖊️"},{w:"Қарындаш",e:"✏️"},{w:"Сөмке",e:"🎒"},{w:"Күн",e:"☀️"},{w:"Ай",e:"🌙"},{w:"Үй",e:"🏠"}];
+let memoryCards=shuffle([...pairs.flatMap(p=>[p.w,p.e])]);
+let first=null, second=null;
+const board=document.getElementById("memoryBoard");
+memoryCards.forEach(v=>{
+  let div=document.createElement("div");
+  div.className="card-item"; div.textContent="?";
+  div.dataset.value=v;
+  div.onclick=()=>flip(div);
+  board.appendChild(div);
+});
+function flip(card){
+  if(card.classList.contains("flipped")) return;
+  card.classList.add("flipped");
+  card.textContent=card.dataset.value;
+  if(!first) first=card;
+  else {second=card; setTimeout(checkPair,600);}
+}
+function checkPair(){
+  const match=pairs.some(p=>(p.w===first.dataset.value && p.e===second.dataset.value)||(p.e===first.dataset.value && p.w===second.dataset.value));
+  if(match){first=null; second=null;}
+  else {first.textContent="?"; second.textContent="?"; first.classList.remove("flipped"); second.classList.remove("flipped"); first=null; second=null;}
+}
+function shuffle(a){return a.sort(()=>Math.random()-0.5);}
 
-  // 2) Drag words to pictures
-  const dragData = [
-    {word:'cat', pic:'🐱'}, {word:'dog', pic:'🐶'}, {word:'sun', pic:'☀️'}, {word:'book', pic:'📘'}
-  ];
-  function renderDrag(){
-    const w = $('#dragWords'), p=$('#dropPics'); w.innerHTML=''; p.innerHTML='';
-    // words
-    shuffle([...dragData]).forEach(d=>{
-      const div = document.createElement('div');
-      div.className='draggable'; div.draggable=true; div.textContent=d.word; div.dataset.word=d.word;
-      div.addEventListener('dragstart', ev=>ev.dataTransfer.setData('text', d.word));
-      w.appendChild(div);
-    });
-    // pictures
-    shuffle([...dragData]).forEach(d=>{
-      const z = document.createElement('div'); z.className='dropzone'; z.dataset.word=d.word; z.innerHTML=`<div style="font-size:36px">${d.pic}</div><div class="small">Drop word</div>`;
-      z.addEventListener('dragover', ev=>ev.preventDefault());
-      z.addEventListener('drop', ev=>{
-        ev.preventDefault(); const w = ev.dataTransfer.getData('text'); z.textContent=w; z.dataset.fill=w; });
-      p.appendChild(z);
-    });
-  }
-  renderDrag();
-  $('#checkDrag').onclick=()=>{
-    let good=0; $$('.dropzone').forEach(z=>{ if(z.dataset.fill===z.dataset.word){ z.style.borderColor='#86efac'; good++; } else { z.style.borderColor='#fecaca'; }});
-    $('#dragResult').textContent = `Дұрыс: ${good}/${dragData.length}`;
-    if(good===dragData.length){ state.stars+=5; bumpStars(); save(); say('Amazing!', 'en'); }
-  };
+/* Ойын 2: True/False */
+const tfQ=[
+  {q:"Қазақ тілінде 42 әріп бар",a:true},
+  {q:"Қалам – Pencil",a:false},
+  {q:"Дәптер – Notebook",a:true},
+  {q:"Sun – Күн",a:true},
+  {q:"Dog – Мысық",a:false},
+  {q:"Apple – Алма",a:true},
+  {q:"Book – Кітап",a:true},
+  {q:"Қыс – Winter",a:true},
+  {q:"Summer – Күз",a:false},
+  {q:"One – Бір",a:true},
+  {q:"Three – Төрт",a:false},
+  {q:"House – Үй",a:true},
+  {q:"Car – Дос",a:false},
+  {q:"Mother – Ана",a:true},
+];
+let tfIndex=0;
+function loadTF(){document.getElementById("tfQuestion").textContent=tfQ[tfIndex].q;}
+function answerTF(ans){
+  let res=document.getElementById("tfResult");
+  if(ans===tfQ[tfIndex].a) res.textContent="✅ Дұрыс!";
+  else res.textContent="❌ Қате!";
+  tfIndex=(tfIndex+1)%tfQ.length;
+  setTimeout(loadTF,1200);
+}
+loadTF();
 
-  // 3) Build word from letters
-  const words = ['CAT','DOG','BIRD','BOOK'];
-  let current = words[0];
-  function renderWord(){
-    current = words[Math.floor(Math.random()*words.length)];
-    $('#targetWord').textContent=current;
-    const letters = current.split('');
-    const tiles = shuffle([...letters, ...randomLetters(letters.length)]).slice(0, letters.length+2);
-    const area = $('#tiles'); const slots = $('#slots'); area.innerHTML=''; slots.innerHTML='';
-    tiles.forEach(ch=>{
-      const t=document.createElement('div'); t.textContent=ch; t.className='tile'; t.draggable=true; t.addEventListener('dragstart', ev=>ev.dataTransfer.setData('text', ch)); area.appendChild(t);
-    });
-    letters.forEach(()=>{
-      const s=document.createElement('div'); s.className='slot'; s.addEventListener('dragover', ev=>ev.preventDefault()); s.addEventListener('drop', ev=>{ev.preventDefault(); s.textContent=ev.dataTransfer.getData('text');}); slots.appendChild(s);
-    });
-  }
-  renderWord();
-  $('#checkWord').onclick=()=>{
-    const guess = $$('#slots .slot').map(s=>s.textContent).join('');
-    if(guess===current){ $('#wordResult').textContent='Жарайсың! ✅'; state.stars+=4; bumpStars(); save(); say(current.toLowerCase(), 'en'); }
-    else $('#wordResult').textContent='Қайталап көр! ❌';
-  };
+/* Ойын 3: Quiz */
+const quizQ=[ {q:"Қалам қайсы?",o:["📒","🖊️","🎒"],a:"🖊️"},
+  {q:"Күн қайсы?",o:["☀️","🌙","🏠"],a:"☀️"},
+  {q:"Кітап қайсы?",o:["📘","🎧","🖊️"],a:"📘"},
+  {q:"Сөмке қайсы?",o:["🎒","🏠","🍎"],a:"🎒"},
+  {q:"Алма қайсы?",o:["🍎","🍌","🥕"],a:"🍎"},
+  {q:"Үй қайсы?",o:["🏠","🚗","🌳"],a:"🏠"},
+  {q:"Ағаш қайсы?",o:["🌳","🌙","🍞"],a:"🌳"},
+  {q:"Ай қайсы?",o:["🌙","☁️","☀️"],a:"🌙"},
+  {q:"Сүт қайсы?",o:["🥛","🍵","🍔"],a:"🥛"},
+  {q:"Дос қайсы? (эмодзи түрінде)",o:["👨‍👩‍👧","👫","🐱"],a:"👫"},
+  {q:"Мысық қайсы?",o:["🐶","🐱","🐭"],a:"🐱"},
+  {q:"Ит қайсы?",o:["🐶","🐱","🐭"],a:"🐶"},
+  {q:"Мектеп қайсы?",o:["🏫","🏠","⛪"],a:"🏫"},
+  {q:"Қарбыз қайсы?",o:["🍉","🍇","🍋"],a:"🍉"},
+  {q:"Күнделік қайсы?",o:["📔","📕","📰"],a:"📔"}];
+let quizIndex=0;
+function loadQuiz(){
+  const q=quizQ[quizIndex];
+  document.getElementById("quizQ").textContent=q.q;
+  let area=document.getElementById("quizOptions"); area.innerHTML="";
+  q.o.forEach(op=>{
+    let b=document.createElement("button"); b.textContent=op;
+    b.onclick=()=>{if(op===q.a){document.getElementById("quizResult").textContent="✅ Дұрыс!";}else{document.getElementById("quizResult").textContent="❌ Қате!";} quizIndex=(quizIndex+1)%quizQ.length; setTimeout(loadQuiz,1200);};
+    area.appendChild(b);
+  });
+}
+loadQuiz();
 
-  // 4) Listen and choose
-  const audioPool = ['cat','dog','bird','book','red','blue','green','one','two'];
+/* Ойын 4: Audio */
+// 4) Listen and choose
+const audioPool = [
+  "cat",   // мысық
+  "dog",   // ит
+  "bird",  // құс
+  "book",  // кітап
+  "red",   // қызыл
+  "blue",  // көк
+  "green", // жасыл
+  "one",   // бір
+  "two",   // екі
+  "three", // үш
+  "four",  // төрт
+  "five",  // бес
+  "sun",   // күн
+  "moon",  // ай
+  "star",  // жұлдыз
+  "apple", // алма
+  "milk",  // сүт
+  "school",// мектеп
+  "pen",   // қалам
+  "bag"    // сөмке
+];
   let targetAudio = audioPool[0];
   function newAudioRound(){ targetAudio = audioPool[Math.floor(Math.random()*audioPool.length)]; renderOptions(); }
   function renderOptions(){
@@ -751,6 +1054,72 @@ explain:`Қазақша сандарды үйрену санауға, уақыт
   $('#playAudio').onclick=()=>say(targetAudio, 'en');
   $('#newAudio').onclick=()=>{ newAudioRound(); say('Listen', 'en'); };
   newAudioRound();
+
+
+/* Ойын 5: Суретті тап */
+const imgQ=[{q:"Қайсысы – кітап?",o:["📘","🎒","🖊️","🌙"],a:"📘"},
+  {q:"Қайсысы – сөмке?",o:["🎒","✏️","☀️","🏠"],a:"🎒"},
+  {q:"Қайсысы – қалам?",o:["🖊️","📒","🍎","🏫"],a:"🖊️"},
+  {q:"Қайсысы – дәптер?",o:["📒","🍏","🚗","🌳"],a:"📒"},
+  {q:"Қайсысы – күн?",o:["🌙","☀️","⭐","🏠"],a:"☀️"},
+  {q:"Қайсысы – ай?",o:["🌞","🌙","🌳","🍇"],a:"🌙"},
+  {q:"Қайсысы – алма?",o:["🍌","🍉","🍎","🥕"],a:"🍎"},
+  {q:"Қайсысы – мектеп?",o:["🏠","🏫","🏢","⛪"],a:"🏫"},
+  {q:"Қайсысы – үй?",o:["🏠","🏢","🏫","🏥"],a:"🏠"},
+  {q:"Қайсысы – ағаш?",o:["🌲","🌳","🍂","🌴"],a:"🌳"},
+  {q:"Қайсысы – мысық?",o:["🐶","🐱","🐭","🐰"],a:"🐱"},
+  {q:"Қайсысы – ит?",o:["🐱","🐭","🐶","🐻"],a:"🐶"},
+  {q:"Қайсысы – сүт?",o:["🍵","🥛","🍔","🥗"],a:"🥛"},
+  {q:"Қайсысы – қарбыз?",o:["🍇","🍉","🍊","🍋"],a:"🍉"},
+  {q:"Қайсысы – достар?",o:["👨‍👩‍👧","👫","🐱","🏠"],a:"👫"}];
+let imgIndex=0;
+function loadImg(){
+  const q=imgQ[imgIndex];
+  document.getElementById("imgQ").textContent=q.q;
+  let area=document.getElementById("imgOptions"); area.innerHTML="";
+  q.o.forEach(op=>{
+    let b=document.createElement("button"); b.textContent=op;
+    b.onclick=()=>{if(op===q.a){document.getElementById("imgResult").textContent="✅ Дұрыс!";}else{document.getElementById("imgResult").textContent="❌ Қате!";} imgIndex=(imgIndex+1)%imgQ.length; setTimeout(loadImg,1200);};
+    area.appendChild(b);
+  });
+}
+loadImg();
+const words = ["М_ктеп","Дос_м","Кі_ап","Қал_м","Үй_к",
+  "Ал_а","Бал_","Ат_","Жұл_ыз","Күн_ік",
+  "Қаза_стан","Дос_ық","Ко_пьютер","Мұға_ім","Оқ_ушы",
+  "Са_ғат","Жа_а","Бағ_дарлама","Фут_ол","Телеф_н",
+  "Қал_а","Ауыл_","Орт_лық","Б_ршақ","Мект_пші",
+  "Кі_хана","Жаңа_","Көк_тем","Жаз_","Қыс_"];
+  const fullWords = [ "Мектеп","Досым","Кітап","Қалам","Үйік",
+  "Алма","Бала","Ата","Жұлдыз","Күндік",
+  "Қазақстан","Достық","Компьютер","Мұғалім","Оқушы",
+  "Сағат","Жаңа","Бағдарлама","Футбол","Телефон",
+  "Қала","Ауыл","Орталық","Бұршақ","Мектепші",
+  "Кітапхана","Жаңағы","Көктем","Жазғы","Қысқы"];
+  let wordIndex=0;
+  function loadWord(){
+    document.getElementById("wordDisplay").innerText = words[wordIndex];
+    let missing = fullWords[wordIndex][words[wordIndex].indexOf("_")];
+    let letters = [missing,"А","О","Ы"].sort(()=>Math.random()-0.5);
+    let html="";
+    letters.forEach(l=>{
+      html+=`<button class="choice" onclick="checkLetter('${l}','${missing}')">${l}</button>`;
+    });
+    document.getElementById("letterChoices").innerHTML=html;
+  }
+  function checkLetter(choice, correct){
+    if(choice===correct){
+      document.getElementById("result6").innerText="✅ Дұрыс!";
+    } else {
+      document.getElementById("result6").innerText="❌ Қате!";
+    }
+  }
+  function nextWord(){
+    wordIndex++;
+    if(wordIndex>=words.length) wordIndex=0;
+    loadWord();
+  }
+  loadWord();
 
   /* ========= Profile ========= */
   const avatarSet = ['🐣','🦊','🐸','🐰','🐨','🐱','🐶','🐵','🦄','🐯','🐼','🐷','🦉','🐻'];
