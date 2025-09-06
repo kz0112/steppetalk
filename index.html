@@ -265,6 +265,34 @@
     box-shadow: 0 12px 30px rgba(2, 6, 23, 0.06);
     transition: transform .24s ease, box-shadow .24s ease;
 }
+#game5{
+  text-align:center;
+  margin:20px auto;
+}
+#optionsBox{
+  margin-top:15px;
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.optBtn{
+  padding:10px 15px;
+  font-size:1.2rem;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:#eee;
+  transition:.3s;
+}
+.optBtn:hover{
+  background:#cce5ff;
+}
+#resultBox{
+  margin-top:15px;
+  font-size:1.2rem;
+  font-weight:600;
+}
 
 
 /* Picture area (big emoji) */
@@ -417,10 +445,10 @@
 
     <!-- Ойын 5: Суретті тап -->
     <div class="card" id="game5">
-      <h3>🖼 Ойын 5: Суретті тап</h3>
-      <div class="big-text" id="imgQ">Сұрақ</div>
-      <div class="options" id="imgOptions"></div>
-      <div id="imgResult"></div>
+      <h2>Әріпті үйрен! ✨</h2>
+      <div id="letterBox"></div>
+      <div id="optionsBox"></div>
+      <div id="resultBox"></div>
     </div>
 
     <!-- Ойын 6: Сөз құрастыр -->
@@ -1057,33 +1085,88 @@ const audioPool = [
 
 
 /* Ойын 5: Суретті тап */
-const imgQ=[{q:"Қайсысы – кітап?",o:["📘","🎒","🖊️","🌙"],a:"📘"},
-  {q:"Қайсысы – сөмке?",o:["🎒","✏️","☀️","🏠"],a:"🎒"},
-  {q:"Қайсысы – қалам?",o:["🖊️","📒","🍎","🏫"],a:"🖊️"},
-  {q:"Қайсысы – дәптер?",o:["📒","🍏","🚗","🌳"],a:"📒"},
-  {q:"Қайсысы – күн?",o:["🌙","☀️","⭐","🏠"],a:"☀️"},
-  {q:"Қайсысы – ай?",o:["🌞","🌙","🌳","🍇"],a:"🌙"},
-  {q:"Қайсысы – алма?",o:["🍌","🍉","🍎","🥕"],a:"🍎"},
-  {q:"Қайсысы – мектеп?",o:["🏠","🏫","🏢","⛪"],a:"🏫"},
-  {q:"Қайсысы – үй?",o:["🏠","🏢","🏫","🏥"],a:"🏠"},
-  {q:"Қайсысы – ағаш?",o:["🌲","🌳","🍂","🌴"],a:"🌳"},
-  {q:"Қайсысы – мысық?",o:["🐶","🐱","🐭","🐰"],a:"🐱"},
-  {q:"Қайсысы – ит?",o:["🐱","🐭","🐶","🐻"],a:"🐶"},
-  {q:"Қайсысы – сүт?",o:["🍵","🥛","🍔","🥗"],a:"🥛"},
-  {q:"Қайсысы – қарбыз?",o:["🍇","🍉","🍊","🍋"],a:"🍉"},
-  {q:"Қайсысы – достар?",o:["👨‍👩‍👧","👫","🐱","🏠"],a:"👫"}];
-let imgIndex=0;
-function loadImg(){
-  const q=imgQ[imgIndex];
-  document.getElementById("imgQ").textContent=q.q;
-  let area=document.getElementById("imgOptions"); area.innerHTML="";
-  q.o.forEach(op=>{
-    let b=document.createElement("button"); b.textContent=op;
-    b.onclick=()=>{if(op===q.a){document.getElementById("imgResult").textContent="✅ Дұрыс!";}else{document.getElementById("imgResult").textContent="❌ Қате!";} imgIndex=(imgIndex+1)%imgQ.length; setTimeout(loadImg,1200);};
-    area.appendChild(b);
+const alphabetGame = [
+  // --- English A-Z (26) ---
+  { letter:"A", correct:"🍎 Apple", options:["🐶 Dog","🍎 Apple","🌙 Moon"] },
+  { letter:"B", correct:"🍌 Banana", options:["🐱 Cat","☀️ Sun","🍌 Banana",] },
+  { letter:"C", correct:"🐱 Cat", options:["🐱 Cat","🐶 Dog","🍎 Apple"] },
+  { letter:"D", correct:"🐶 Dog", options:["🐶 Dog","🍊 Orange","🐱 Cat"] },
+  { letter:"E", correct:"🐘 Elephant", options:["🍌 Banana","🐘 Elephant","🐶 Dog"] },
+  { letter:"F", correct:"🐟 Fish", options:["🐟 Fish","🍎 Apple","🐶 Dog"] },
+  { letter:"G", correct:"🍇 Grapes", options:["🏠 House","🍇 Grapes","🦁 Lion"] },
+  { letter:"H", correct:"🏠 House", options:["🏠 House","🍌 Banana","🐱 Cat"] },
+  { letter:"I", correct:"🍦 Ice cream", options:["🐶 Dog","🍦 Ice cream", "☀️ Sun"] },
+  { letter:"J", correct:"🧃 Juice", options:["🍎 Apple","🐱 Cat","🧃 Juice"] },
+  { letter:"K", correct:"🪁 Kite", options:["🪁 Kite","🐶 Dog","🍊 Orange"] },
+  { letter:"L", correct:"🦁 Lion", options:["🦁 Lion","🍌 Banana","🐶 Dog"] },
+  { letter:"M", correct:"🌙 Moon", options:["🌙 Moon","🐱 Cat","🌙 Moon","🍎 Apple"] },
+  { letter:"N", correct:"🪺 Nest", options:["🪺 Nest","🐶 Dog","🍎 Apple"] },
+  { letter:"O", correct:"🍊 Orange", options:["🍊 Orange","🐱 Cat","🐶 Dog"] },
+  { letter:"P", correct:"🖊️ Pen", options:["🍎 Apple","🍌 Banana", "🖊️ Pen"] },
+  { letter:"Q", correct:"👑 Queen", options:["👑 Queen","🐶 Dog","🍎 Apple"] },
+  { letter:"R", correct:"🐰 Rabbit", options:["🐰 Rabbit","🍎 Apple","🐶 Dog"] },
+  { letter:"S", correct:"☀️ Sun", options:["☀️ Sun","🐱 Cat","🍎 Apple"] },
+  { letter:"T", correct:"🐯 Tiger", options:["🍎 Apple","🐯 Tiger","🍌 Banana"] },
+  { letter:"U", correct:"☂️ Umbrella", options:["☂️ Umbrella","🐶 Dog","🍎 Apple"] },
+  { letter:"V", correct:"🎻 Violin", options:["🎻 Violin","🍌 Banana","🐱 Cat"] },
+  { letter:"W", correct:"🌊 Water", options:["🌊 Water","🐶 Dog","🍎 Apple"] },
+  { letter:"X", correct:"🩻 X-ray", options:["🩻 X-ray","🍎 Apple","🐶 Dog"] },
+  { letter:"Y", correct:"🐂 Yak", options:["🐂 Yak","🍎 Apple","🐶 Dog"] },
+  { letter:"Z", correct:"🦓 Zebra", options:["🦓 Zebra","🍎 Apple","🐶 Dog"] },
+
+  // --- Қазақ әріптерінен таңдап алынған 14 ---
+  { letter:"Ә", correct:"👨 Әке", options:["🍎 Алма","📘 Кітап", "👨 Әке"] },
+  { letter:"Ғ", correct:"🚀 Ғарыш", options:["🏠 Үй","🚀 Ғарыш","🍎 Алма"] },
+  { letter:"Қ", correct:"🖊️ Қалам", options:["🖊️ Қалам","🏠 Үй","🍎 Алма"] },
+  { letter:"Ө", correct:"🏞️ Өзен", options:["🖊️ Қалам","🏞️ Өзен","🍎 Алма"] },
+  { letter:"Ұ", correct:"🪺 Ұя", options:["🪺 Ұя","🏫 Мектеп","🍎 Алма"] },
+  { letter:"Ү", correct:"🏠 Үй", options:["🏠 Үй","🍎 Алма","🐶 Ит"] },
+  { letter:"І", correct:"🧒 Інім", options:["🧒 Інім","🏠 Үй","🍎 Алма"] },
+  { letter:"Ж", correct:"⭐ Жұлдыз", options:["🖊️ Қалам","⭐ Жұлдыз","🍎 Алма"] },
+  { letter:"Ш", correct:"🍵 Шай", options:["🍵 Шай","🐱 Мысық","🏠 Үй"] },
+  { letter:"Ч", correct:"🍵 Чай", options:["🍵 Чай","🍎 Алма","🐶 Ит"] },   // (ч - көбіне енген сөздерде)
+  { letter:"Х", correct:"👑 Хан", options:["👑 Хан","🍎 Алма","🏠 Үй"] },
+  { letter:"Э", correct:"⚡ Электр", options:["⚡ Электр","🍎 Алма","🐶 Ит"] }, // (эн/электр — кірме сөз)
+  { letter:"Ы", correct:"🥵 Ыстық", options:["🥵 Ыстық","🍎 Алма","🐶 Ит"] },
+  { letter:"Б", correct:"👦 Бала", options:["👦 Бала","🍎 Алма","🐱 Мысық"] }
+];
+
+
+
+let game5Index = 0;
+
+function loadAlphabetGame(){
+  const game = alphabetGame[game5Index];
+  document.getElementById("letterBox").innerHTML = 
+    `<div style="font-size:2.5rem; font-weight:800;">${game.letter}</div>`;
+  
+  document.getElementById("optionsBox").innerHTML = "";
+  game.options.forEach(opt=>{
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.className = "optBtn";
+    btn.onclick = ()=>checkAlphabetAnswer(opt);
+    document.getElementById("optionsBox").appendChild(btn);
   });
 }
-loadImg();
+
+function checkAlphabetAnswer(opt){
+  const game = alphabetGame[game5Index];
+  if(opt === game.correct){
+    document.getElementById("resultBox").innerHTML = "✅ Дұрыс!";
+    game5Index++;
+    if(game5Index < alphabetGame.length){
+      setTimeout(loadAlphabetGame, 1000);
+    } else {
+      document.getElementById("resultBox").innerHTML = "🎉 Жарайсың! Барлық әріптерді өттің!";
+    }
+  } else {
+    document.getElementById("resultBox").innerHTML = "❌ Қате. Қайта байқап көр!";
+  }
+}
+
+loadAlphabetGame();
+
 const words = ["М_ктеп","Дос_м","Кі_ап","Қал_м","Үй_к",
   "Ал_а","Бал_","Ат_","Жұл_ыз","Күн_ік",
   "Қаза_стан","Дос_ық","Ко_пьютер","Мұға_ім","Оқ_ушы",
