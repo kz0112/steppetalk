@@ -40,32 +40,25 @@
   .logo {
   display: flex;
   align-items: center;
-  gap: .6rem;
-  font-weight: 900;
-  letter-spacing: .5px;
-  font-size: 1.5rem;
-  cursor: pointer;
-  user-select: none;
+  gap: 0.2rem;      /* аралықты минимум */
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  font-size: 0.9rem; /* жалпы жазу өлшемі */
 }
 
-.logo-icon {
-  font-size: 1.6rem;
-  animation: wave 2s infinite;
-}
-
-.logo-text {
-  font-family: "Poppins", sans-serif;
-  font-size: 1.6rem;
+.logo-img {
+  width: 90px;      /* суреттің ені */
+  height: auto;     /* пропорция сақталады */
 }
 
 .logo-flags {
-  font-size: 1.2rem;
+  font-size: 1.2rem; /* ту эмодзи өлшемі */
   opacity: 0.9;
   transition: transform 0.3s, opacity 0.3s;
 }
 
 .logo-flags:hover {
-  transform: scale(1.2);
+  transform: scale(1.1);
   opacity: 1;
 }
 
@@ -333,11 +326,9 @@
   <header>
     <nav class="nav">
       <div class="logo">
-        <span class="logo-icon">🌾</span>
-        <span class="logo-text">
-          <span style="color:#008037;">Steppe</span>
-          <span style="color:#FF8C00;">Talk</span>
-        </span>
+        <a href="index.html" class="logo-link">
+          <img src="image.jpg" alt="SteppeTalk Logo" class="logo-img">
+        </a>
         <span class="logo-flags">🇰🇿 | 🌍</span>
       </div>
       <span class="spacer"></span>
@@ -424,7 +415,7 @@
 
     <!-- Ойын 3: Көп таңдаулы сұрақтар -->
     <div class="card" id="game3">
-      <h3>❓ Ойын 3: Сұрақ таңда</h3>
+      <h3>❓ Ойын 3: Суретпен сөзді сәйкестендір</h3>
       <div class="big-text" id="quizQ">Сұрақ</div>
       <div class="options" id="quizOptions"></div>
       <div id="quizResult"></div>
@@ -697,20 +688,7 @@ items:[
 
   },
   // Kazakh
-  {id:'kz-1', lang:'kz', title:'Сәлемдесу', icon:'👋', color:'i5',
-    explain:`Қазақ тілінде амандасу мәдениетте өте маңызды. 
-"Сәлем!" – жалпы сәлемдесу. 
-"Қалыңыз қалай?" – көңіл-күйін сұрау. 
-"Рахмет" – алғыс білдіру.`,
-items:[
-  {t:'Сәлем!', speak:'Сәлем', img:'👋', tip:'Hello'},
-  {t:'Қалыңыз қалай?', speak:'Қалыңыз қалай', img:'🙂', tip:'How are you?'},
-  {t:'Менің атым...', speak:'Менің атым', img:'🙋', tip:'My name is...'},
-  {t:'Көріскенше!', speak:'Көріскенше', img:'🤝', tip:'See you!'},
-  {t:'Рахмет', speak:'Рахмет', img:'🙏', tip:'Thank you'}
-]
-
-  },
+ 
   {id:'kz-2', lang:'kz', title:'Түстер', icon:'🌈', color:'i1',
     explain:`Түстер – заттардың белгісі. 
 "Қызыл" – red, "көк" – blue, "жасыл" – green. 
@@ -725,19 +703,7 @@ items:[
 ]
 
   },
-  // Қазақ тілі сабақтары
-{id:'kz-3', lang:'kz', title:'Отбасы мүшелері', icon:'👨‍👩‍👧‍👦', color:'i2',
-explain:`Қазақ тілінде отбасы мүшелерін атау – күнделікті өмірде ең қажет сөздер. 
-«Әке» – father, «Ана» – mother. Сондай-ақ аға, әпке – үлкен бауырлар, ал іні, қарындас – кіші бауырлар. 
-Бұл сөздерді білу арқылы сен отбасыңды таныстыра аласың.`,
- items:[
-  {t:'әке', speak:'Әке', img:'👨', tip:'Father'},
-  {t:'ана', speak:'Ана', img:'👩', tip:'Mother'},
-  {t:'аға', speak:'Аға', img:'👨‍🦱', tip:'Older brother'},
-  {t:'әпке', speak:'Әпке', img:'👩‍🦰', tip:'Older sister'},
-  {t:'қарындас', speak:'Қарындас', img:'👧', tip:'Younger sister'},
-  {t:'іні', speak:'Іні', img:'👦', tip:'Younger brother'}
-]},
+ 
 
 {id:'kz-4', lang:'kz', title:'Сандар 1–10', icon:'🔢', color:'i3',
 explain:`Қазақша сандарды үйрену санауға, уақыт айтуға, дүкенде сауда жасауға көмектеседі. 
@@ -1015,21 +981,23 @@ function answerTF(ans){
 loadTF();
 
 /* Ойын 3: Quiz */
-const quizQ=[ {q:"Қалам қайсы?",o:["📒","🖊️","🎒"],a:"🖊️"},
-  {q:"Күн қайсы?",o:["☀️","🌙","🏠"],a:"☀️"},
-  {q:"Кітап қайсы?",o:["📘","🎧","🖊️"],a:"📘"},
-  {q:"Сөмке қайсы?",o:["🎒","🏠","🍎"],a:"🎒"},
-  {q:"Алма қайсы?",o:["🍎","🍌","🥕"],a:"🍎"},
-  {q:"Үй қайсы?",o:["🏠","🚗","🌳"],a:"🏠"},
-  {q:"Ағаш қайсы?",o:["🌳","🌙","🍞"],a:"🌳"},
-  {q:"Ай қайсы?",o:["🌙","☁️","☀️"],a:"🌙"},
-  {q:"Сүт қайсы?",o:["🥛","🍵","🍔"],a:"🥛"},
-  {q:"Дос қайсы? (эмодзи түрінде)",o:["👨‍👩‍👧","👫","🐱"],a:"👫"},
-  {q:"Мысық қайсы?",o:["🐶","🐱","🐭"],a:"🐱"},
-  {q:"Ит қайсы?",o:["🐶","🐱","🐭"],a:"🐶"},
-  {q:"Мектеп қайсы?",o:["🏫","🏠","⛪"],a:"🏫"},
-  {q:"Қарбыз қайсы?",o:["🍉","🍇","🍋"],a:"🍉"},
-  {q:"Күнделік қайсы?",o:["📔","📕","📰"],a:"📔"}];
+const quizQ=[ 
+  {q:"Which one is the pen?",o:["📒","🖊️","🎒"],a:"🖊️"},
+  {q:"Which one is the sun?",o:["☀️","🌙","🏠"],a:"☀️"},
+  {q:"Which one is the book?",o:["📘","🎧","🖊️"],a:"📘"},
+  {q:"Which one is the bag?",o:["🎒","🏠","🍎"],a:"🎒"},
+  {q:"Which one is the apple?",o:["🍎","🍌","🥕"],a:"🍎"},
+  {q:"Which one is the house?",o:["🏠","🚗","🌳"],a:"🏠"},
+  {q:"Which one is the tree?",o:["🌳","🌙","🍞"],a:"🌳"},
+  {q:"Which one is the moon?",o:["🌙","☁️","☀️"],a:"🌙"},
+  {q:"Which one is the milk?",o:["🥛","🍵","🍔"],a:"🥛"},
+  {q:"Which one is the friend? (emoji)",o:["👨‍👩‍👧","👫","🐱"],a:"👫"},
+  {q:"Which one is the cat?",o:["🐶","🐱","🐭"],a:"🐱"},
+  {q:"Which one is the dog?",o:["🐶","🐱","🐭"],a:"🐶"},
+  {q:"Which one is the school?",o:["🏫","🏠","⛪"],a:"🏫"},
+  {q:"Which one is the watermelon?",o:["🍉","🍇","🍋"],a:"🍉"},
+  {q:"Which one is the diary?",o:["📔","📕","📰"],a:"📔"}
+];
 let quizIndex=0;
 function loadQuiz(){
   const q=quizQ[quizIndex];
